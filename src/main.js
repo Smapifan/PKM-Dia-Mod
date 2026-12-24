@@ -110,14 +110,17 @@ el("romFile").addEventListener("change", async (event) => {
   const file = event.target.files?.[0];
   if (!file) return;
   try {
+    const hadPreviousRom = !!sourceRom;
     if (playerIsActive()) {
       const latest = await stopPlayer();
       if (latest?.length && currentRomKey) await putStoredSave(currentRomKey, latest).catch(() => {});
     }
-    saveData = null;
-    saveFileName = "game.sav";
+    if (hadPreviousRom) {
+      saveData = null;
+      saveFileName = "game.sav";
+      el("saveFile").value = "";
+    }
     currentRomKey = null;
-    el("saveFile").value = "";
     updateSaveInfo();
     updatePlayerButtons(false);
     sourceRom = new Uint8Array(await file.arrayBuffer());
@@ -161,6 +164,16 @@ el("applyBtn").addEventListener("click", () => {
   if (!sourceRom || !patchData) return;
   try {
     patchedRom = applyIps(sourceRom, patchData);
+    assetEntries = [];
+    selectedAsset = null;
+    selectedAssetBytes = null;
+    selectedMember = null;
+    selectedMemberBytes = null;
+    el("assetList").replaceChildren();
+    el("exportAssetBtn").disabled = true;
+    el("replaceAssetBtn").disabled = true;
+    el("assetInfo").textContent = "Patch angewendet. Lies das ROM-Dateisystem erneut ein, um die gepatchten Assets zu durchsuchen.";
+    el("assetInfo").classList.remove("error-text");
     el("exportRomBtn").disabled = false;
     showStatus("patchStatus", "IPS-Patch erfolgreich angewendet. Die Basis-ROM blieb unverändert. Die gepatchte ROM kann jetzt exportiert oder im Player gestartet werden.");
     updatePatcherButtons();
@@ -250,6 +263,7 @@ el("startPlayerBtn").addEventListener("click", async () => {
         updateSaveInfo();
       }
     });
+    setPlayerLayout(el("playerLayout").value);
     if (initialSave) {
       saveData = initialSave instanceof Uint8Array ? initialSave : new Uint8Array(initialSave);
       saveFileName = romFileName.replace(/\.(nds|srl)$/i, "") + ".sav";
