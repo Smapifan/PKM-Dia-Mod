@@ -113,3 +113,15 @@ wildAppears:"野生的{name}出现了！",attackResult:"{name}造成了{damage}�
 lockedBeacon:"灯塔仍被封印。请先结识三种不同的生物。",readyBeacon:"灯塔苏醒了！",objectiveNeed:"再结识{count}种不同的生物，然后前往东方的灯塔。",objectiveReady:"已结识三种生物！前往东方的金色灯塔吧。",moveBlocked:"前方道路被挡住了。",waterBlocked:"水太深，无法通过。",saveOk:"游戏已保存。",saveFailed:"此浏览器无法保存游戏。",noSave:"请先开始一场冒险。",resetConfirm:"要开始新冒险吗？当前存档将被覆盖。",energyEmpty:"能量不足",ballsLeft:"剩余{count}个",
 species:{cinderkit:["焰狐","火焰","烈焰波"],mossling:["苔灵","叶木","藤蔓重击"],bubblit:["泡泡灵","水","泡泡洪流"],voltkit:["闪电崽","雷电","霹雳闪光"],pebblit:["石甲蟹","大地","岩石旋风"],duskowl:["暮影鸮","夜","暗影之舞"]}
 };
+
+
+/* Small labels and log messages used by the moment-to-moment game loop. */
+Object.assign(window.CREATURES_I18N.de,{foundOrb:"Du findest eine Bindekugel am Wegesrand.",startMessage:"Du und {name} betretet die erste Lichtung.",resumeSave:"Gespeichertes Abenteuer fortsetzen",energyLabel:"Kraft",tired:"Erschöpft",wild:"Wild"});
+Object.assign(window.CREATURES_I18N.en,{foundOrb:"You find a Bond Orb by the path.",startMessage:"You and {name} enter the first clearing.",resumeSave:"Resume saved adventure",energyLabel:"Energy",tired:"Tired",wild:"Wild"});
+Object.assign(window.CREATURES_I18N.fr,{foundOrb:"Tu trouves un orbe de lien sur le chemin.",startMessage:"Toi et {name} entrez dans la première clairière.",resumeSave:"Reprendre l’aventure",energyLabel:"Énergie",tired:"Épuisé",wild:"Sauvage"});
+Object.assign(window.CREATURES_I18N.es,{foundOrb:"Encuentras un orbe de vínculo junto al camino.",startMessage:"Tú y {name} entráis en el primer claro.",resumeSave:"Continuar partida",energyLabel:"Energía",tired:"Cansado",wild:"Salvaje"});
+Object.assign(window.CREATURES_I18N.it,{foundOrb:"Trovi una Sfera legame lungo il sentiero.",startMessage:"Tu e {name} entrate nella prima radura.",resumeSave:"Riprendi l’avventura",energyLabel:"Energia",tired:"Stanco",wild:"Selvatico"});
+Object.assign(window.CREATURES_I18N.ja,{foundOrb:"道ばたで絆の玉を見つけた。",startMessage:"あなたと{name}は最初の広場に入った。",resumeSave:"冒険を再開",energyLabel:"エネルギー",tired:"つかれた",wild:"野生"});
+Object.assign(window.CREATURES_I18N.pt,{foundOrb:"Você encontrou um Orbe de vínculo no caminho.",startMessage:"Você e {name} entram na primeira clareira.",resumeSave:"Retomar aventura",energyLabel:"Energia",tired:"Cansado",wild:"Selvagem"});
+Object.assign(window.CREATURES_I18N.ko,{foundOrb:"길가에서 유대 구슬을 발견했습니다.",startMessage:"당신과 {name}이(가) 첫 번째 공터에 들어섰습니다.",resumeSave:"저장된 모험 이어하기",energyLabel:"에너지",tired:"지침",wild:"야생"});
+Object.assign(window.CREATURES_I18N.zh,{foundOrb:"你在路边发现了一颗羁绊球。",startMessage:"你和{name}进入了第一片林间空地。",resumeSave:"继续已保存的冒险",energyLabel:"能量",tired:"疲惫",wild:"野生"});
