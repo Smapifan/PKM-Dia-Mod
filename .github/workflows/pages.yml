@@ -62,6 +62,9 @@ jobs:
               git -C /src/third_party/melonds-ds rev-parse --short HEAD
               bash scripts/build-core.sh
               bash scripts/build-host.sh
+              # Docker runs as root; restore the host runner ownership before
+              # later steps package and remove the mounted build directory.
+              chown -R "$(stat -c '%u:%g' /src)" /src
             '
 
       - name: Package browser emulator
