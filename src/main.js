@@ -1,33 +1,42 @@
-import {applyLanguage} from "./i18n.js";
 import {applyIps} from "./ips.js";
-const canvas=document.querySelector("#game"),ctx=canvas.getContext("2d");
-const keys=new Set();let player={x:320,y:205},shards=new Set(),rom=null,worldTime=0,done=false;
-const shardSpots=[{x:112,y:100},{x:510,y:125},{x:330,y:320}];
-const trees=[...Array(32)].map((_,i)=>({x:(i*137+31)%620+10,y:(i*83+17)%370+10,r:12+(i%4)*3}));
-const log=document.querySelector("#encounterLog");
-const story=document.querySelector("#storyText");
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function say(t){log.textContent=t;story.textContent=t;}
-function draw(){
- ctx.clearRect(0,0,640,400);
- const g=ctx.createLinearGradient(0,0,640,400);g.addColorStop(0,"#10231f");g.addColorStop(1,"#11101d");ctx.fillStyle=g;ctx.fillRect(0,0,640,400);
- ctx.fillStyle="#1b3428";for(let y=0;y<400;y+=32){ctx.fillRect(0,y,640,1);}
- ctx.fillStyle="#233d30";for(const t of trees){ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,Math.PI*2);ctx.fill();ctx.fillStyle="#101b19";ctx.fillRect(t.x-2,t.y+t.r-2,4,10);ctx.fillStyle="#233d30";}
- for(let i=0;i<shardSpots.length;i++){if(shards.has(i))continue;const s=shardSpots[i];ctx.save();ctx.translate(s.x,s.y);ctx.rotate(worldTime*.001);ctx.fillStyle="#a9f6db";ctx.shadowColor="#8dffe1";ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(7,0);ctx.lineTo(0,9);ctx.lineTo(-7,0);ctx.closePath();ctx.fill();ctx.restore();}
- // Shaymin, original simple pixel-like silhouette
- ctx.save();ctx.translate(player.x,player.y);ctx.fillStyle="#c7e9a1";ctx.shadowColor="#b5ffbd";ctx.shadowBlur=10;ctx.beginPath();ctx.ellipse(0,2,12,10,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f2f4e4";ctx.beginPath();ctx.arc(0,-8,8,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f28ab5";ctx.beginPath();ctx.ellipse(-10,-13,8,4,-.7,0,Math.PI*2);ctx.ellipse(10,-13,8,4,.7,0,Math.PI*2);ctx.fill();ctx.fillStyle="#27362a";ctx.fillRect(-4,-10,2,3);ctx.fillRect(3,-10,2,3);ctx.restore();
- if(worldTime>18000){ctx.fillStyle="rgba(5,2,12,.45)";ctx.fillRect(0,0,640,400);ctx.fillStyle="rgba(255,77,157,.10)";ctx.fillRect(0,0,640,400);}
- ctx.fillStyle="rgba(0,0,0,.25)";ctx.fillRect(8,8,190,25);ctx.fillStyle="#e9dff0";ctx.font="12px monospace";ctx.fillText("SHAYMIN  ·  "+shards.size+"/3",18,25);
+const el = (id) => document.getElementById(id);
+let sourceRom=null, patchedRom=null, patchData=null, saveData=null;
+let romName="patched.nds", saveName="game.sav";
+function download(data,name,type="application/octet-stream"){
+ const url=URL.createObjectURL(new Blob([data],{type}));
+ const a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function update(dt){worldTime+=dt;let dx=0,dy=0;if(keys.has("ArrowLeft")||keys.has("a"))dx--;if(keys.has("ArrowRight")||keys.has("d"))dx++;if(keys.has("ArrowUp")||keys.has("w"))dy--;if(keys.has("ArrowDown")||keys.has("s"))dy++;const n=Math.hypot(dx,dy)||1;player.x=clamp(player.x+dx/n*dt*.12,20,620);player.y=clamp(player.y+dy/n*dt*.12,24,376);draw();}
-let last=performance.now();function loop(now){update(Math.min(40,now-last));last=now;requestAnimationFrame(loop);}requestAnimationFrame(loop);
-function interact(){if(done)return;let nearest=-1,dist=Infinity;shardSpots.forEach((s,i)=>{const d=Math.hypot(player.x-s.x,player.y-s.y);if(!shards.has(i)&&d<dist){dist=d;nearest=i;}});if(nearest>=0&&dist<38){shards.add(nearest);say(["Ein Lichtsplitter pulsiert in deiner Nähe. Für einen Moment hörst du ein fernes Pokémon-Rufen.","Der zweite Splitter fühlt sich kalt an. Im Unterholz bewegt sich etwas, doch dort ist niemand.","Der letzte Splitter leuchtet auf. Zwischen den Bäumen erscheint ein Schatten – und löst sich lautlos auf."][nearest]);document.querySelector("#progressBar").style.width=(shards.size/3*100)+"%";document.querySelector("#progressText").textContent=shards.size+" / 3 Lichtsplitter";if(shards.size===3){done=true;document.querySelector("#questTitle").textContent="Der Schrein erwacht";document.querySelector("#questText").textContent="Die drei Splitter öffnen den alten Schrein. Kapitel 01 abgeschlossen – weitere Gebiete folgen.";say("Der Wald atmet wieder. Doch tief unter dem Schrein antwortet etwas.");}}else say("Nur Wind in den Blättern. Geh näher an einen Lichtsplitter heran.");}
-window.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key.toLowerCase());if(e.key===" ")interact();});window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
-document.querySelector("#interactBtn").addEventListener("click",interact);
-document.querySelector("#restartBtn").addEventListener("click",()=>{player={x:320,y:205};shards.clear();done=false;document.querySelector("#progressBar").style.width="0%";document.querySelector("#progressText").textContent="0 / 3 Lichtsplitter";document.querySelector("#questTitle").textContent="Die drei Lichtsplitter";document.querySelector("#questText").textContent="Finde die drei Lichtsplitter im Hain. Etwas beobachtet dich zwischen den Bäumen.";say("Der Wald ist ungewöhnlich still.");});
-document.querySelector("#saveBtn").addEventListener("click",()=>{localStorage.setItem("duskbound-save",JSON.stringify({player,shards:[...shards],done}));say("Spielstand lokal gespeichert.");});
-try{const s=JSON.parse(localStorage.getItem("duskbound-save")||"null");if(s){player=s.player||player;shards=new Set(s.shards||[]);done=!!s.done;document.querySelector("#progressBar").style.width=(shards.size/3*100)+"%";document.querySelector("#progressText").textContent=shards.size+" / 3 Lichtsplitter";}}catch{}
-document.querySelector("#language").addEventListener("change",e=>applyLanguage(e.target.value));
-document.querySelector("#romFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;rom=new Uint8Array(await f.arrayBuffer());if(rom.length<0x160||rom[0x0c]===undefined){document.querySelector("#romStatus").textContent="Datei geladen, aber kein plausibler NDS-Header erkannt.";return;}const code=String.fromCharCode(...rom.slice(0x0c,0x10));document.querySelector("#romStatus").textContent=f.name+" · "+(rom.length/1048576).toFixed(2)+" MiB · Game Code "+code+" · bleibt lokal.";});
-document.querySelector("#ipsFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;if(!rom){document.querySelector("#patchStatus").textContent="Bitte zuerst eine ROM auswählen.";return;}try{const patched=applyIps(rom,await f.arrayBuffer());const blob=new Blob([patched],{type:"application/octet-stream"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="DUSKBOUND_patched.nds";a.click();URL.revokeObjectURL(a.href);document.querySelector("#patchStatus").textContent="IPS angewendet. Gepatchte ROM lokal exportiert."; }catch(err){document.querySelector("#patchStatus").textContent=err.message;}});
-applyLanguage("de");
+function formatBytes(n){return n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KiB":(n/1048576).toFixed(2)+" MiB";}
+function safeName(name,fallback){return(name||fallback).replace(/[^a-zA-Z0-9._-]/g,"_");}
+el("romFile").addEventListener("change",async e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ sourceRom=new Uint8Array(await f.arrayBuffer());patchedRom=null;
+ romName=safeName(f.name.replace(/\.(nds|srl)$/i,""),"rom")+"_patched.nds";
+ const valid=sourceRom.length>=0x160,code=valid?String.fromCharCode(...sourceRom.slice(0x0c,0x10)):"—";
+ el("romInfo").textContent=f.name+" · "+formatBytes(f.size)+" · Game Code: "+code;el("romInfo").classList.remove("muted");
+ el("applyBtn").disabled=!patchData;el("exportRomBtn").disabled=true;
+ el("patchStatus").textContent=valid?"ROM lokal geladen. Prüfe, ob der Patch zu genau dieser ROM-Version gehört.":"Datei ist ungewöhnlich klein für eine NDS-ROM. Kompatibilität kann nicht bestätigt werden.";
+});
+el("patchFile").addEventListener("change",async e=>{
+ const f=e.target.files?.[0];if(!f)return;patchData=await f.arrayBuffer();
+ el("patchInfo").textContent=f.name+" · "+formatBytes(f.size);el("patchInfo").classList.remove("muted");
+ el("applyBtn").disabled=!sourceRom;patchedRom=null;el("exportRomBtn").disabled=true;
+ el("patchStatus").textContent="Patch geladen. Bereit zum Anwenden.";
+});
+el("applyBtn").addEventListener("click",()=>{
+ if(!sourceRom||!patchData)return;
+ try{patchedRom=applyIps(sourceRom,patchData);el("exportRomBtn").disabled=false;el("patchStatus").textContent="Patch erfolgreich angewendet. Original-ROM bleibt unverändert. Du kannst jetzt die gepatchte ROM exportieren.";}
+ catch(err){patchedRom=null;el("exportRomBtn").disabled=true;el("patchStatus").textContent="Patch fehlgeschlagen: "+err.message;}
+});
+el("exportRomBtn").addEventListener("click",()=>{if(patchedRom)download(patchedRom,romName);});
+el("saveFile").addEventListener("change",async e=>{
+ const f=e.target.files?.[0];if(!f)return;saveData=await f.arrayBuffer();saveName=safeName(f.name,"game.sav");
+ el("saveInfo").textContent=f.name+" · "+formatBytes(f.size);el("saveInfo").classList.remove("muted");
+ el("exportSaveBtn").disabled=false;el("clearSaveBtn").disabled=false;el("saveStatus").textContent="Spielstand lokal geladen und bereit zum Exportieren.";
+});
+el("exportSaveBtn").addEventListener("click",()=>{if(!saveData)return;download(saveData,saveName);el("saveStatus").textContent="Spielstand exportiert. Die geladene Datei bleibt unverändert.";});
+el("clearSaveBtn").addEventListener("click",()=>{
+ saveData=null;el("saveFile").value="";el("saveInfo").textContent="Kein Spielstand geladen.";el("saveInfo").classList.add("muted");
+ el("exportSaveBtn").disabled=true;el("clearSaveBtn").disabled=true;el("saveStatus").textContent="Spielstand aus dem Arbeitsspeicher entfernt. Deine Originaldatei bleibt unverändert.";
+});
