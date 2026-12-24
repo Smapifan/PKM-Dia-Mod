@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { applyIps } from "../src/ips.js";
-import { detectAssetFormat, parseNarcArchive, parseNdsFileTable } from "../src/nds-assets.js";
+import { detectAssetFormat, parseNarcArchive, parseNdsFileTable, replaceNarcMember, replaceNdsFile } from "../src/nds-assets.js";
 
 function makePatch(records, truncate = null) {
   const parts = [Buffer.from("PATCH")];
@@ -69,20 +69,22 @@ test("NDS FNT/FAT parser returns nested file paths and byte ranges", () => {
 });
 
 function makeNarc() {
-  const bytes = new Uint8Array(47);
+  const bytes = new Uint8Array(55);
   const view = new DataView(bytes.buffer);
   bytes.set(Buffer.from("NARC"), 0);
   view.setUint32(8, bytes.length, true);
   view.setUint16(0x0c, 0x10, true);
-  view.setUint16(0x0e, 2, true);
+  view.setUint16(0x0e, 3, true);
   bytes.set(Buffer.from("BTAF"), 0x10);
   view.setUint32(0x14, 20, true);
   view.setUint16(0x18, 1, true);
   view.setUint32(0x1c, 0, true);
   view.setUint32(0x20, 3, true);
-  bytes.set(Buffer.from("GMIF"), 0x24);
-  view.setUint32(0x28, 11, true);
-  bytes.set([0x41, 0x42, 0x43], 0x2c);
+  bytes.set(Buffer.from("BTNF"), 0x24);
+  view.setUint32(0x28, 8, true);
+  bytes.set(Buffer.from("GMIF"), 0x2c);
+  view.setUint32(0x30, 11, true);
+  bytes.set([0x41, 0x42, 0x43], 0x34);
   return bytes;
 }
 
@@ -92,4 +94,27 @@ test("NARC parser exposes member data and format signatures", () => {
   assert.equal(members.length, 1);
   assert.deepEqual([...archive.subarray(members[0].start, members[0].end)], [0x41, 0x42, 0x43]);
   assert.equal(detectAssetFormat(new TextEncoder().encode("RGCN")), "NCGR-Grafik / Tiles");
+});
+
+test("NARC replacement rebuilds member table and retains the other blocks", () => {
+  const archive = makeNarc();
+  const replaced = replaceNarcMember(archive, 0, new Uint8Array([0x50, 0x4b, 0x4d, 0x21]));
+  const members = parseNarcArchive(replaced);
+  assert.equal(members.length, 1);
+  assert.deepEqual(
+    [...replaced.subarray(members[0].start, members[0].end)],
+    [0x50, 0x4b, 0x4d, 0x21]
+  );
+  assert.equal(new TextDecoder().decode(replaced.subarray(0x24, 0x28)), "BTNF");
+});
+
+test("NDS file replacement updates the FAT when a file grows", () => {
+  const source = makeNdsWithOneFile();
+  const entry = parseNdsFileTable(source)[0];
+  const replaced = replaceNdsFile(source, entry, new Uint8Array([9, 8, 7, 6, 5]));
+  const nextEntry = parseNdsFileTable(replaced)[0];
+  assert.equal(nextEntry.size, 5);
+  assert.equal(nextEntry.start % 0x200, 0);
+  assert.deepEqual([...replaced.subarray(nextEntry.start, nextEntry.end)], [9, 8, 7, 6, 5]);
+  assert.equal(new DataView(replaced.buffer).getUint32(0x80, true), replaced.length);
 });
