@@ -36,7 +36,7 @@
     <h1>Deine ROM.<br><em>Deine Modding-Werkstatt.</em></h1>
     <p>Patchen, Nintendo-DS-Spiele mit MelonDS im Browser spielen, Spielstände importieren und ROM-Assets untersuchen. ROMs und Saves werden lokal im Browser verarbeitet.</p>
     <nav class="section-nav" aria-label="Bereiche">
-      <a href="#patcher">Patcher</a><a href="#player">Player</a><a href="#assets">Asset Lab</a><a href="#saves">Spielstand</a>
+      <a href="#patcher">Patcher</a><a href="#player">Player</a><a href="#assets">Asset Lab</a><a href="#studio">Mod Studio</a><a href="#saves">Spielstand</a>
     </nav>
   </section>
 
@@ -147,8 +147,41 @@
     <p class="hint">Der Explorer kann ausgewählte ROM-Dateien und einzelne NARC-Mitglieder durch lokale Ersatzdateien austauschen und aktualisiert dabei die NARC-/FAT-Einträge. Ein visueller PNG-/Paletteneditor ist noch nicht integriert; für das Bearbeiten von Sprite-Grafiken nutze NitroViewer und importiere anschließend die bearbeitete Datei bzw. ROM.</p>
   </section>
 
+
+  <section id="studio" class="panel">
+    <div class="panel-head"><span>04 / POKÉMON MOD STUDIO</span><span class="pill">GEN IV · JSON</span></div>
+    <h2>Portables Mod-Projekt erstellen</h2>
+    <p class="small">Erstelle ein eigenständiges Mod-Projekt für Diamant, Perl, Platin, HeartGold und SoulSilver. Assets werden mit ROM-Pfad und optionaler NARC-Mitglied-ID gespeichert – nicht mit festen Quell-ROM-Offsets.</p>
+    <div class="studio-grid">
+      <label>Mod-ID<input id="modId" type="text" value="smapifan.custom-mod"></label>
+      <label>Name<input id="modName" type="text" value="My Gen IV Mod"></label>
+      <label>Version<input id="modVersion" type="text" value="1.0.0"></label>
+      <label>Autor<input id="modAuthor" type="text" value="Smapifan"></label>
+    </div>
+    <div class="button-row">
+      <button id="createModBtn" class="primary">Projekt erstellen / aktualisieren</button>
+      <button id="addSelectedAssetBtn" class="quiet" disabled>Ausgewähltes Asset ins Projekt übernehmen</button>
+      <button id="exportModBtn" class="quiet" disabled>JSON / .pkmmod exportieren</button>
+      <label class="text-link file-button">Mod importieren<input id="importModFile" type="file" accept=".json,.pkmmod,application/json" hidden></label>
+      <button id="applyModAssetsBtn" class="quiet" disabled>Assets auf aktuelle ROM anwenden</button>
+      <button id="exportModIpsBtn" class="quiet" disabled>Mod als IPS exportieren</button>
+    </div>
+    <div id="modStatus" class="info muted" aria-live="polite">Noch kein Mod-Projekt erstellt.</div>
+    <div class="studio-grid studio-editors">
+      <label>Encounter-Daten (JSON)<textarea id="encounterEditor" rows="10" spellcheck="false">[]</textarea></label>
+      <label>Übersetzungen (JSON)<textarea id="translationEditor" rows="10" spellcheck="false">[]</textarea></label>
+    </div>
+    <div class="button-row">
+      <button id="saveStructuredDataBtn" class="quiet" disabled>Encounter und Übersetzungen übernehmen</button>
+    </div>
+    <p class="hint">Encounter- und Übersetzungsdaten werden portabel im Mod gespeichert. Das automatische Einsetzen in eine ROM wird erst aktiviert, wenn ein geprüfter Parser/Writer für das jeweilige Spiel und die jeweilige Revision vorhanden ist. So werden keine falschen ROM-Bereiche überschrieben.</p>
+    <div class="divider"></div>
+    <h3>Projektinhalt</h3>
+    <pre id="modPreview" class="mod-preview">Erstelle ein Projekt, um seine Inhalte hier zu sehen.</pre>
+  </section>
+
   <section id="saves" class="panel">
-    <div class="panel-head"><span>04 / SAVE MANAGER</span><span class="pill">SAV</span></div>
+    <div class="panel-head"><span>05 / SAVE MANAGER</span><span class="pill">SAV</span></div>
     <h2>Spielstand importieren und exportieren</h2>
     <p class="small">Importiere deinen Spielstand vor dem Spielstart. Ist der Player bereits aktiv, wird der importierte Save direkt in das laufende Spiel geladen und der Emulator neu initialisiert.</p>
     <label class="file-drop">

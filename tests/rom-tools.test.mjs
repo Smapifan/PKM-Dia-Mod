@@ -146,3 +146,33 @@ test("IPS diff reproduces the title-patched ROM", async () => {
   const { applyIps } = await import("../src/ips.js");
   assert.deepEqual(applyIps(source, patch), patched);
 });
+
+import { createModProject, validateModProject, exportModProject, importModProject, applyPortableAssets, bytesToBase64 } from "../src/mod-studio.js";
+
+test("portable Gen IV mod project validates and survives JSON round-trip", () => {
+  const project = createModProject({ id: "test.gen4", name: "Test Mod", author: "Smapifan" });
+  project.encounters.push({ game: "diamond", location: "route-201", method: "grass", slots: [] });
+  project.translations.push({ key: "test.hello", values: { de: "Hallo", en: "Hello" } });
+  assert.deepEqual(validateModProject(project), []);
+  const restored = importModProject(exportModProject(project));
+  assert.equal(restored.mod.id, "test.gen4");
+  assert.equal(restored.translations[0].values.en, "Hello");
+});
+
+test("portable asset records apply by internal ROM path and NARC member id", () => {
+  const source = makeNdsWithOneFile();
+  const project = createModProject({ id: "test.asset", name: "Asset Test" });
+  project.assets.push({
+    path: "foo",
+    memberId: null,
+    name: "foo",
+    format: "Binary",
+    size: 3,
+    data: bytesToBase64(new Uint8Array([8, 7, 6])),
+    targetPaths: {}
+  });
+  const result = applyPortableAssets(source, project);
+  const entry = parseNdsFileTable(result.rom)[0];
+  assert.deepEqual([...result.rom.subarray(entry.start, entry.end)], [8, 7, 6]);
+  assert.equal(result.applied.length, 1);
+});

@@ -1,5 +1,6 @@
 import { applyIps } from "./ips.js";
 import { readNdsBannerInfo, patchNdsBannerTitle, createIpsDiff } from "./nds-banner.js";
+import { createModProject, exportModProject, importModProject, bytesToBase64, applyPortableAssets, validateModProject } from "./mod-studio.js";
 import { parseNdsFileTable, parseNarcArchive, detectAssetFormat, replaceNdsFile, replaceNarcMember } from "./nds-assets.js";
 import {
   startPlayer, stopPlayer, getPlayerSave, importPlayerSave, playerIsActive,
@@ -15,6 +16,7 @@ let saveData = null;
 let romFileName = "game.nds";
 let saveFileName = "game.sav";
 let currentRomKey = null;
+let modProject = null;
 
 let assetEntries = [];
 let selectedAsset = null;
@@ -76,6 +78,10 @@ function updatePatcherButtons() {
   el("exportRomBtn").disabled = !patchedRom;
   el("startPlayerBtn").disabled = !sourceRom || playerIsActive();
   el("indexAssetsBtn").disabled = !sourceRom;
+  el("addSelectedAssetBtn").disabled = !modProject || !selectedAssetBytes;
+  el("applyModAssetsBtn").disabled = !modProject || !sourceRom || !modProject.assets.length;
+  el("exportModBtn").disabled = !modProject;
+  el("saveStructuredDataBtn").disabled = !modProject;
 }
 
 function updateSaveInfo(message = null) {
@@ -404,6 +410,7 @@ function renderNarcMembers() {
         detectAssetFormat(selectedMemberBytes) + " · " + formatBytes(member.size);
       el("exportAssetBtn").disabled = false;
       el("replaceAssetBtn").disabled = false;
+      updatePatcherButtons();
     });
     fragment.append(button);
   }
@@ -517,6 +524,144 @@ el("exportAssetBtn").addEventListener("click", () => {
     download(selectedMemberBytes, selectedMember?.name || "narc_member.bin");
   } else if (selectedAssetBytes && selectedAsset) {
     download(selectedAssetBytes, selectedAsset.path.split("/").pop() || "rom_asset.bin");
+  }
+});
+
+
+function refreshModPreview() {
+  if (!modProject) return;
+  el("modPreview").textContent = JSON.stringify({
+    mod: modProject.mod,
+    compatibility: modProject.compatibility,
+    assets: modProject.assets.map(({ path, memberId, format, size, targetPaths }) => ({ path, memberId, format, size, targetPaths })),
+    encounters: modProject.encounters,
+    translations: modProject.translations
+  }, null, 2);
+  el("modStatus").textContent = modProject.mod.name + " · " + modProject.assets.length +
+    " Assets · " + modProject.encounters.length + " Encounter-Datensätze · " +
+    modProject.translations.length + " Übersetzungen.";
+  el("modStatus").classList.remove("error-text");
+  updatePatcherButtons();
+}
+
+function createOrUpdateMod() {
+  const metadata = {
+    id: el("modId").value.trim(),
+    name: el("modName").value.trim(),
+    version: el("modVersion").value.trim(),
+    author: el("modAuthor").value.trim(),
+    baseGameCode: sourceRom ? gameCode(sourceRom) : ""
+  };
+  if (modProject) modProject.mod = { ...metadata };
+  else modProject = createModProject(metadata);
+  const errors = validateModProject(modProject);
+  if (errors.length) throw new Error(errors.join("\\n"));
+  refreshModPreview();
+}
+
+el("createModBtn").addEventListener("click", () => {
+  try { createOrUpdateMod(); }
+  catch (error) { el("modStatus").textContent = error.message; el("modStatus").classList.add("error-text"); }
+});
+
+el("addSelectedAssetBtn").addEventListener("click", () => {
+  if (!modProject || !selectedAsset || !selectedAssetBytes) return;
+  try {
+    const data = selectedMemberBytes || selectedAssetBytes;
+    const record = {
+      path: selectedAsset.path,
+      memberId: selectedMember ? selectedMember.id : null,
+      name: selectedMember?.name || selectedAsset.path.split("/").pop(),
+      format: detectAssetFormat(data),
+      size: data.length,
+      data: bytesToBase64(data),
+      targetPaths: {}
+    };
+    const existing = modProject.assets.findIndex((asset) =>
+      asset.path === record.path && asset.memberId === record.memberId);
+    if (existing >= 0) modProject.assets[existing] = record;
+    else modProject.assets.push(record);
+    refreshModPreview();
+  } catch (error) {
+    el("modStatus").textContent = "Asset konnte nicht übernommen werden: " + error.message;
+    el("modStatus").classList.add("error-text");
+  }
+});
+
+el("saveStructuredDataBtn").addEventListener("click", () => {
+  if (!modProject) return;
+  try {
+    const encounters = JSON.parse(el("encounterEditor").value || "[]");
+    const translations = JSON.parse(el("translationEditor").value || "[]");
+    if (!Array.isArray(encounters) || !Array.isArray(translations)) throw new Error("Beide Felder müssen JSON-Listen sein.");
+    modProject.encounters = encounters;
+    modProject.translations = translations;
+    const errors = validateModProject(modProject);
+    if (errors.length) throw new Error(errors.join("\\n"));
+    refreshModPreview();
+  } catch (error) {
+    el("modStatus").textContent = "Strukturierte Daten ungültig: " + error.message;
+    el("modStatus").classList.add("error-text");
+  }
+});
+
+el("exportModBtn").addEventListener("click", () => {
+  if (!modProject) return;
+  try {
+    const json = exportModProject(modProject);
+    download(new TextEncoder().encode(json), safeFilename(modProject.mod.id, "mod") + ".pkmmod", "application/json");
+  } catch (error) {
+    el("modStatus").textContent = "Export fehlgeschlagen: " + error.message;
+    el("modStatus").classList.add("error-text");
+  }
+});
+
+el("importModFile").addEventListener("change", async (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try {
+    modProject = importModProject(await file.text());
+    el("modId").value = modProject.mod.id;
+    el("modName").value = modProject.mod.name;
+    el("modVersion").value = modProject.mod.version;
+    el("modAuthor").value = modProject.mod.author;
+    el("encounterEditor").value = JSON.stringify(modProject.encounters, null, 2);
+    el("translationEditor").value = JSON.stringify(modProject.translations, null, 2);
+    refreshModPreview();
+  } catch (error) {
+    el("modStatus").textContent = "Import fehlgeschlagen: " + error.message;
+    el("modStatus").classList.add("error-text");
+  } finally { event.target.value = ""; }
+});
+
+el("applyModAssetsBtn").addEventListener("click", () => {
+  if (!modProject || !sourceRom) return;
+  try {
+    const base = patchedRom || sourceRom;
+    const result = applyPortableAssets(base, modProject);
+    patchedRom = result.rom;
+    assetEntries = [];
+    selectedAsset = null;
+    selectedAssetBytes = null;
+    selectedMember = null;
+    selectedMemberBytes = null;
+    updatePatcherButtons();
+    el("modStatus").textContent = result.applied.length + " Asset-Änderungen angewendet. Exportiere die ROM oder erstelle einen IPS-Patch.";
+    showStatus("patchStatus", "Mod-Assets wurden auf die aktuell geladene ROM angewendet.");
+  } catch (error) {
+    el("modStatus").textContent = "Mod konnte nicht angewendet werden: " + error.message;
+    el("modStatus").classList.add("error-text");
+  }
+});
+
+el("exportModIpsBtn").addEventListener("click", () => {
+  if (!sourceRom || !patchedRom) return;
+  try {
+    const patch = createIpsDiff(sourceRom, patchedRom);
+    download(patch, safeFilename(modProject?.mod?.id || "gen4-mod") + ".ips");
+  } catch (error) {
+    el("modStatus").textContent = "IPS-Export fehlgeschlagen: " + error.message;
+    el("modStatus").classList.add("error-text");
   }
 });
 

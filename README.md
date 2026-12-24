@@ -74,3 +74,25 @@ The optional coi-sw.js helper is based on the MIT-licensed technique from [gzuid
 ## Legal and safety notes
 
 Use only ROMs and save files you are legally entitled to use. Do not distribute copyrighted ROMs, extracted commercial game assets, BIOS dumps, or firmware. This tool is a fan-made project and is not affiliated with Nintendo or The Pokémon Company.
+## Pokémon Mod Studio — Generation IV portable projects
+
+The Mod Studio adds a portable JSON-based project format (`.pkmmod`, JSON text):
+- Project metadata and explicit Generation IV game compatibility.
+- Asset records store the internal ROM path, optional NARC member ID, detected format, byte size, and replacement bytes as Base64.
+- Asset records can be applied to another supported Gen IV ROM when the internal path and member mapping exist. Per-game path overrides can be added in each asset's `targetPaths` object.
+- Encounter records and translation records are editable structured JSON arrays and travel with the mod project.
+- Mod asset changes can be exported as a binary IPS diff against the selected base ROM.
+
+### Portability boundaries
+
+A matching path or NARC member index is a useful locator, not proof that two games use identical data semantics. Review the target archive/member before applying. Encounter and translation records are preserved as portable structured data, but are **not written into a ROM yet**: that requires a tested parser/writer for each specific game, region, language and revision. The tool deliberately refuses to pretend that generic JSON can be inserted safely without such an adapter.
+
+Example translation record:
+```json
+{ "key": "dialogue.example.001", "values": { "de": "Hallo!", "en": "Hello!" } }
+```
+
+Example encounter record:
+```json
+{ "game": "diamond", "location": "route-example", "method": "grass", "slots": [{ "species": 25, "minLevel": 3, "maxLevel": 5, "rate": 20 }] }
+```
