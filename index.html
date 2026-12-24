@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090711">
+  <meta name="description" content="DUSKBOUND — ein düsteres Shaymin-Fan-Spiel im Browser.">
+  <title>DUSKBOUND — Shaymin's Last Spring</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./">DUSKBOUND<span> / SHAYMIN'S LAST SPRING</span></a>
+      <div class="top-actions">
+        <label class="sr-only" for="language">Language</label>
+        <select id="language" aria-label="Language">
+          <option value="de">Deutsch</option><option value="en">English</option>
+          <option value="fr">Français</option><option value="es">Español</option>
+          <option value="it">Italiano</option><option value="ja">日本語</option>
+        </select>
+        <button id="saveBtn" class="quiet">Speichern</button>
+      </div>
+    </header>
+    <section class="intro">
+      <p class="eyebrow" data-i18n="eyebrow">EIN FAN-MADE BROWSER-HORRORSPIEL</p>
+      <h1 data-i18n="title">Der Wald hat<br><em>deinen Namen</em> vergessen.</h1>
+      <p data-i18n="intro">Spiele als Shaymin. Folge den verblassenden Lichtern und finde heraus, warum die Pokémon den Wald verlassen.</p>
+    </section>
+    <section class="game-layout">
+      <div class="screen-wrap">
+        <canvas id="game" width="640" height="400" aria-label="Spielwelt"></canvas>
+        <div class="screen-bottom"><span id="areaName">VERGESSENER HAIN</span><span id="status">● ONLINE / LOCAL</span></div>
+      </div>
+      <aside class="panel">
+        <div class="panel-head"><span data-i18n="chapter">KAPITEL 01</span><span class="live-dot"></span></div>
+        <h2 id="questTitle">Die drei Lichtsplitter</h2>
+        <p id="questText">Finde die drei Lichtsplitter im Hain. Etwas beobachtet dich zwischen den Bäumen.</p>
+        <div class="progress"><div id="progressBar"></div></div>
+        <p class="small" id="progressText">0 / 3 Lichtsplitter</p>
+        <div class="divider"></div>
+        <h3 data-i18n="controls">STEUERUNG</h3>
+        <p class="small" data-i18n="controlsText">WASD / Pfeiltasten: bewegen<br>Leertaste: interagieren</p>
+        <div class="divider"></div>
+        <h3 data-i18n="encounters">BEGEGNUNGEN</h3>
+        <div id="encounterLog" class="log" aria-live="polite">Der Wald ist ungewöhnlich still.</div>
+        <div class="button-row"><button id="interactBtn" class="primary" data-i18n="interact">Interagieren</button><button id="restartBtn" class="quiet" data-i18n="restart">Neustart</button></div>
+      </aside>
+    </section>
+    <section class="bottom-grid">
+      <article class="panel"><h3 data-i18n="story">DAS FLÜSTERN</h3><p id="storyText" class="small">Ein Rascheln. Dann Stille. Shaymin spürt, dass etwas den natürlichen Kreislauf des Waldes stört.</p></article>
+      <article class="panel"><h3 data-i18n="romTitle">OPTIONAL: DIAMANT-ROM</h3><p class="small" data-i18n="romText">Lade deine eigene ROM lokal, um den IPS-Patch-Workflow zu testen. Die Datei wird nicht hochgeladen. Ein passender, echter Patch muss separat erstellt werden.</p><label class="file-label"><span data-i18n="chooseRom">ROM auswählen</span><input id="romFile" type="file" accept=".nds,application/octet-stream"></label><p id="romStatus" class="small muted">Keine ROM geladen.</p><label class="file-label secondary"><span data-i18n="chooseIps">IPS-Patch auswählen</span><input id="ipsFile" type="file" accept=".ips"></label><p id="patchStatus" class="small muted">Kein IPS-Patch geladen.</p></article>
+    </section>
+    <footer>Fan project · Not affiliated with Nintendo or The Pokémon Company · No ROM or extracted game assets included.</footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
