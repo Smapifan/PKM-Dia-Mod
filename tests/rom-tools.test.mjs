@@ -39,11 +39,11 @@ test("IPS supports truncation extension", () => {
 
 test("IPS rejects bad signature and incomplete records", () => {
   assert.throws(() => applyIps(new Uint8Array(8), Buffer.from("NOPE")), /PATCH/);
-  assert.throws(() => applyIps(new Uint8Array(8), Buffer.from("PATCH\x00\x00")), /abgeschnitten/);
+  assert.throws(() => applyIps(new Uint8Array(8), Buffer.from("PATCH\x00\x00\x00")), /abgeschnitten/);
 });
 
 function makeNdsWithOneFile() {
-  const bytes = new Uint8Array(0xd0);
+  const bytes = new Uint8Array(0x200);
   const view = new DataView(bytes.buffer);
   view.setUint32(0x40, 0x80, true);
   view.setUint32(0x44, 12, true);
