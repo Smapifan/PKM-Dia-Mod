@@ -46,7 +46,7 @@ footer{text-align:center;color:#77758c;font-size:10px;padding:22px}
 <body>
 <header>
  <div class="brand"><div class="logo">C</div><div><strong>CREATURES</strong><small>ECHOES OF THE WILD</small></div></div>
- <div class="header-actions"><select id="languageSelect" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ja">日本語</option></select><span class="status-pill" id="offlineLabel">● OFFLINE READY</span><button class="soft" id="saveBtn">Speichern</button><button class="soft" id="resetBtn">Neustart</button></div>
+ <div class="header-actions"><select id="languageSelect" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="pt">Português</option><option value="ko">한국어</option><option value="zh">简体中文</option></select><span class="status-pill" id="offlineLabel">● OFFLINE READY</span><button class="soft" id="saveBtn">Speichern</button><button class="soft" id="resetBtn">Neustart</button></div>
 </header>
 <main>
 <section class="screen active" id="intro">
@@ -119,7 +119,7 @@ footer{text-align:center;color:#77758c;font-size:10px;padding:22px}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const LOCALES=window.CREATURES_I18N||{};const LANG_CODES=["de","en","fr","es","it","ja"];let language=localStorage.getItem("creatures_language")||((navigator.language||"de").slice(0,2));if(!LANG_CODES.includes(language))language="de";
+const LOCALES=window.CREATURES_I18N||{};const LANG_CODES=["de","en","fr","es","it","ja","pt","ko","zh"];let language=localStorage.getItem("creatures_language")||((navigator.language||"de").slice(0,2));if(!LANG_CODES.includes(language))language="de";
 function t(key,vars={}){const base=LOCALES[language]||LOCALES.en||{};let value=base[key]??(LOCALES.en||{})[key]??key;return String(value).replace(/\{(\w+)\}/g,(_,name)=>vars[name]??"");}
 function speciesText(id,field=0){const data=(LOCALES[language]||LOCALES.en||{}).species||{};return (data[id]||((LOCALES.en||{}).species||{})[id]||[])[field]||id;}
 function localizeCreature(c){c.name=speciesText(c.id,0);c.type=speciesText(c.id,1);c.skill=speciesText(c.id,2);}
