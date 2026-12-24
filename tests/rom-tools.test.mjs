@@ -43,21 +43,21 @@ test("IPS rejects bad signature and incomplete records", () => {
 });
 
 function makeNdsWithOneFile() {
-  const bytes = new Uint8Array(0x200);
+  const bytes = new Uint8Array(0x400);
   const view = new DataView(bytes.buffer);
-  view.setUint32(0x40, 0x80, true);
+  view.setUint32(0x40, 0x180, true);
   view.setUint32(0x44, 12, true);
-  view.setUint32(0x48, 0xa0, true);
+  view.setUint32(0x48, 0x1a0, true);
   view.setUint32(0x4c, 8, true);
-  view.setUint32(0x80, 8, true);
-  view.setUint16(0x84, 0, true);
-  view.setUint16(0x86, 1, true);
-  bytes[0x88] = 3;
-  bytes.set([0x66, 0x6f, 0x6f], 0x89);
-  bytes[0x8c] = 0;
-  view.setUint32(0xa0, 0xc0, true);
-  view.setUint32(0xa4, 0xc4, true);
-  bytes.set([1, 2, 3, 4], 0xc0);
+  view.setUint32(0x180, 8, true);
+  view.setUint16(0x184, 0, true);
+  view.setUint16(0x186, 1, true);
+  bytes[0x188] = 3;
+  bytes.set([0x66, 0x6f, 0x6f], 0x189);
+  bytes[0x18c] = 0;
+  view.setUint32(0x1a0, 0x300, true);
+  view.setUint32(0x1a4, 0x304, true);
+  bytes.set([1, 2, 3, 4], 0x300);
   return bytes;
 }
 
@@ -65,7 +65,7 @@ test("NDS FNT/FAT parser returns nested file paths and byte ranges", () => {
   const entries = parseNdsFileTable(makeNdsWithOneFile());
   assert.equal(entries.length, 1);
   assert.equal(entries[0].path, "foo");
-  assert.deepEqual([entries[0].start, entries[0].end], [0xc0, 0xc4]);
+  assert.deepEqual([entries[0].start, entries[0].end], [0x300, 0x304]);
 });
 
 function makeNarc() {
