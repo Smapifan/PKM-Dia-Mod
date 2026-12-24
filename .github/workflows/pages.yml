@@ -1,30 +1,79 @@
-name: Deploy static site to GitHub Pages
+name: Build and deploy PKM-Dia-Mod
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: pages
   cancel-in-progress: true
+
 jobs:
-  deploy:
+  build-and-deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: \${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout PKM-Dia-Mod
         uses: actions/checkout@v4
-      - name: Configure Pages
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Validate tools and create synthetic test patch
+        run: |
+          set -euo pipefail
+          node --check src/main.js
+          node --check src/player.js
+          node --check src/nds-assets.js
+          node --check src/save-store.js
+          node --check src/ips.js
+          node --test tests/rom-tools.test.mjs
+          python3 scripts/create-example-patch.py
+
+      - name: Checkout pinned melonDS WebAssembly source
+        uses: actions/checkout@v4
+        with:
+          repository: soyangelromero/melonds-wasm
+          ref: 37949881cd6fb6240d69818d4fa899dd812b9cf5
+          path: .build/melonds-wasm
+          submodules: recursive
+
+      - name: Build melonDS WebAssembly core
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/.build/melonds-wasm:/src" \
+            -w /src \
+            emscripten/emsdk:6.0.13 \
+            bash -lc "bash scripts/build-core.sh && bash scripts/build-host.sh"
+
+      - name: Package browser emulator
+        run: |
+          set -euo pipefail
+          node .build/melonds-wasm/scripts/package.mjs --out "$GITHUB_WORKSPACE/vendor/melonds-wasm"
+          cp .build/melonds-wasm/coi-sw.js ./coi-sw.js
+          cp .build/melonds-wasm/API_CONTRACT.md vendor/melonds-wasm/API_CONTRACT.md
+          cp vendor/NOTICE.md vendor/melonds-wasm/NOTICE-PKM-Dia-Mod.md
+          rm -rf .build
+
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Upload site
+
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
-      - name: Deploy
+
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
