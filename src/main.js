@@ -1,5 +1,5 @@
 import { applyIps } from "./ips.js";
-import { parseNdsFileTable, parseNarcArchive, detectAssetFormat } from "./nds-assets.js";
+import { parseNdsFileTable, parseNarcArchive, detectAssetFormat, replaceNdsFile, replaceNarcMember } from "./nds-assets.js";
 import {
   startPlayer, stopPlayer, getPlayerSave, importPlayerSave, playerIsActive,
   pausePlayer, setPlayerLayout, pressPlayerButton
@@ -110,6 +110,16 @@ el("romFile").addEventListener("change", async (event) => {
   const file = event.target.files?.[0];
   if (!file) return;
   try {
+    if (playerIsActive()) {
+      const latest = await stopPlayer();
+      if (latest?.length && currentRomKey) await putStoredSave(currentRomKey, latest).catch(() => {});
+    }
+    saveData = null;
+    saveFileName = "game.sav";
+    currentRomKey = null;
+    el("saveFile").value = "";
+    updateSaveInfo();
+    updatePlayerButtons(false);
     sourceRom = new Uint8Array(await file.arrayBuffer());
     patchedRom = null;
     romFileName = safeFilename(file.name, "game.nds");
@@ -124,6 +134,9 @@ el("romFile").addEventListener("change", async (event) => {
     assetEntries = [];
     selectedAsset = null;
     selectedAssetBytes = null;
+    selectedMember = null;
+    selectedMemberBytes = null;
+    el("replaceAssetBtn").disabled = true;
     el("assetList").replaceChildren();
     el("assetInfo").textContent = "ROM geladen. Drücke auf „ROM-Dateisystem einlesen“.";
     el("assetInfo").classList.remove("muted");
@@ -350,6 +363,7 @@ function renderNarcMembers() {
       el("archiveInfo").textContent = member.name + " · " +
         detectAssetFormat(selectedMemberBytes) + " · " + formatBytes(member.size);
       el("exportAssetBtn").disabled = false;
+      el("replaceAssetBtn").disabled = false;
     });
     fragment.append(button);
   }
@@ -366,6 +380,7 @@ function selectAsset(entry) {
   el("archiveList").replaceChildren();
   el("archiveInfo").textContent = "Wähle ein Mitglied aus dem Archiv.";
   el("exportAssetBtn").disabled = false;
+  el("replaceAssetBtn").disabled = false;
 
   const format = detectAssetFormat(selectedAssetBytes);
   el("assetInfo").textContent = entry.path + " · " + format + " · " +
@@ -395,6 +410,7 @@ el("indexAssetsBtn").addEventListener("click", () => {
       (patchedRom ? "gepatchte ROM" : "Basis-ROM") + ".";
     el("assetInfo").classList.remove("muted", "error-text");
     el("exportAssetBtn").disabled = true;
+    el("replaceAssetBtn").disabled = true;
     renderAssetList();
   } catch (error) {
     el("assetInfo").textContent = "Dateisystem konnte nicht gelesen werden: " + error.message;
@@ -404,6 +420,57 @@ el("indexAssetsBtn").addEventListener("click", () => {
 });
 
 el("assetSearch").addEventListener("input", renderAssetList);
+
+el("replaceAssetBtn").addEventListener("click", () => {
+  if (!selectedAsset) return;
+  el("assetReplacementFile").click();
+});
+
+el("assetReplacementFile").addEventListener("change", async (event) => {
+  const file = event.target.files?.[0];
+  if (!file || !selectedAsset) return;
+  try {
+    const replacementBytes = new Uint8Array(await file.arrayBuffer());
+    const previousId = selectedAsset.id;
+    const currentRom = selectedRomForAssets();
+    let fileBytes = replacementBytes;
+
+    if (selectedMember) {
+      fileBytes = replaceNarcMember(selectedAssetBytes, selectedMember.id, replacementBytes);
+    }
+
+    const updatedRom = replaceNdsFile(currentRom, selectedAsset, fileBytes);
+    patchedRom = updatedRom;
+    assetEntries = parseNdsFileTable(patchedRom);
+    selectedAsset = null;
+    selectedAssetBytes = null;
+    selectedMember = null;
+    selectedMemberBytes = null;
+    currentNarcMembers = [];
+    el("exportAssetBtn").disabled = true;
+    el("replaceAssetBtn").disabled = true;
+    el("archiveList").replaceChildren();
+    el("archiveInfo").textContent = "Datei ersetzt. Wähle erneut ein Archiv-Mitglied.";
+    el("assetInfo").textContent =
+      file.name + " wurde in die ROM übernommen. Die geänderte ROM ist noch nicht exportiert.";
+    el("assetInfo").classList.remove("muted", "error-text");
+    renderAssetList();
+
+    const freshEntry = assetEntries.find((entry) => entry.id === previousId);
+    if (freshEntry) selectAsset(freshEntry);
+    updatePatcherButtons();
+    showStatus(
+      "patchStatus",
+      "Asset ersetzt. Die Original-ROM blieb unverändert. Exportiere die gepatchte ROM, um die Änderung zu behalten."
+    );
+  } catch (error) {
+    el("assetInfo").textContent = "Asset konnte nicht ersetzt werden: " + error.message;
+    el("assetInfo").classList.add("error-text");
+  } finally {
+    event.target.value = "";
+  }
+});
+
 
 el("exportAssetBtn").addEventListener("click", () => {
   if (selectedMemberBytes) {
