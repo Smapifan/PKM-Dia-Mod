@@ -32,9 +32,9 @@ Use HTTPS or localhost. A file:// launch is not supported for the emulator. Some
 - Open NARC archives and list their members.
 - Export a raw ROM file or a NARC member.
 
-The built-in Asset Lab currently extracts files; it is **not yet a full visual sprite editor**. It does not yet convert NCGR/NCLR/NSCR/NCER/NANR data into an editable PNG and rebuild the archive automatically.
+The Asset Lab can replace a selected ROM file or a selected NARC member using an edited local binary file. It rebuilds standard three-block NARC archives, updates the ROM FAT entry, appends a resized file on an aligned boundary, and recalculates the DS header CRC. Keep a backup and test the modified ROM. It is **not yet a full visual sprite editor**: it does not convert NCGR/NCLR/NSCR/NCER/NANR data into an editable PNG or edit palettes interactively.
 
-For a visual graphics-editing step, use [NitroViewer](https://nitroviewer.com/). Open your own ROM there, inspect supported Nitro graphics, export/edit supported images, then import/replace them and save a separate modified ROM. Load that result back into PKM-Dia-Mod to test it. This is a separate editor, not embedded into this page.
+For a visual graphics-editing step, use [NitroViewer](https://nitroviewer.com/). Open your own ROM there, inspect supported Nitro graphics, export/edit supported images, then import/replace them and save a separate modified ROM. Load that result back into PKM-Dia-Mod to test it. You can also use Asset Lab's Replace button with a compatible edited binary to replace a selected file or NARC member. NitroViewer is a separate editor, not embedded into this page.
 
 For Pokémon Diamond / Pearl overworld sprites, the documented archive is mmodel/mmodel.narc; the cited Gen IV guide lists Lucas's walking/running entry as 90 and Dawn's as 91. See the [overworld sprite guide](https://ds-pokemon-hacking.github.io/docs/generation-iv/guides/overworld_sprites/). Archive indexes can vary by game/revision, so confirm the member visually before replacing anything.
 
