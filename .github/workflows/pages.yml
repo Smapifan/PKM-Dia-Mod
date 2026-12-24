@@ -33,7 +33,8 @@ jobs:
           set -euo pipefail
           node --check src/main.js
           node --check src/player.js
-          node --check src/nds-assets.js\n          node --check src/mod-studio.js
+          node --check src/nds-assets.js
+          node --check src/mod-studio.js
           node --check src/save-store.js
           node --check src/ips.js
           node --test tests/rom-tools.test.mjs
