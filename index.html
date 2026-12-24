@@ -34,7 +34,7 @@
   <section class="intro">
     <p class="eyebrow">NINTENDO DS · PATCH · PLAY · ASSET LAB</p>
     <h1>Deine ROM.<br><em>Deine Modding-Werkstatt.</em></h1>
-    <p>Patchen, Pokémon Diamant im Browser spielen, Spielstände importieren und ROM-Assets untersuchen. ROMs und Saves werden lokal im Browser verarbeitet.</p>
+    <p>Patchen, Nintendo-DS-Spiele mit MelonDS im Browser spielen, Spielstände importieren und ROM-Assets untersuchen. ROMs und Saves werden lokal im Browser verarbeitet.</p>
     <nav class="section-nav" aria-label="Bereiche">
       <a href="#patcher">Patcher</a><a href="#player">Player</a><a href="#assets">Asset Lab</a><a href="#saves">Spielstand</a>
     </nav>
@@ -42,7 +42,7 @@
 
   <section id="patcher" class="panel">
     <div class="panel-head"><span>01 / ROM PATCHER</span><span class="pill">IPS</span></div>
-    <h2>ROM und Patch</h2>
+    <h2>ROM, Patch und Titel</h2>
     <div class="two-col">
       <div>
         <label class="file-drop">
@@ -64,6 +64,15 @@
       <button id="exportRomBtn" class="quiet" disabled>Gepatchte ROM exportieren</button>
       <a class="text-link" href="./examples/PKM-Dia-Mod-Test-Patch.zip">Beispiel-Testpaket herunterladen</a>
     </div>
+    <div class="divider"></div>
+    <h3>MelonDS-Spielnamen ändern</h3>
+    <p class="small">Ändert den NDS-Header und den Spielbanner, den MelonDS üblicherweise in der Spieleliste anzeigt. Die sechs Sprachfelder werden gemeinsam aktualisiert.</p>
+    <div class="button-row">
+      <label class="select-line">Neuer Spielname <input id="bannerTitleInput" type="text" maxlength="128" value="POKEMON DARK" placeholder="POKEMON DARK"></label>
+      <button id="setBannerTitleBtn" class="primary" disabled>Titel in ROM ändern</button>
+      <button id="exportBannerIpsBtn" class="quiet" disabled>Nur Titeländerung als IPS exportieren</button>
+    </div>
+    <p id="bannerTitleInfo" class="info muted">Lade zuerst eine kompatible NDS-ROM.</p>
     <p id="patchStatus" class="status" aria-live="polite">Wähle eine ROM und einen IPS-Patch.</p>
   </section>
 

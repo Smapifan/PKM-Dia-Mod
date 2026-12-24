@@ -1,4 +1,5 @@
 import { applyIps } from "./ips.js";
+import { readNdsBannerInfo, patchNdsBannerTitle, createIpsDiff } from "./nds-banner.js";
 import { parseNdsFileTable, parseNarcArchive, detectAssetFormat, replaceNdsFile, replaceNarcMember } from "./nds-assets.js";
 import {
   startPlayer, stopPlayer, getPlayerSave, importPlayerSave, playerIsActive,
@@ -71,6 +72,7 @@ async function makeRomKey(bytes) {
 
 function updatePatcherButtons() {
   el("applyBtn").disabled = !sourceRom || !patchData;
+  el("setBannerTitleBtn").disabled = !sourceRom;
   el("exportRomBtn").disabled = !patchedRom;
   el("startPlayerBtn").disabled = !sourceRom || playerIsActive();
   el("indexAssetsBtn").disabled = !sourceRom;
@@ -149,6 +151,28 @@ el("romFile").addEventListener("change", async (event) => {
   }
 });
 
+el("setBannerTitleBtn").addEventListener("click", () => {
+  if (!sourceRom) return;
+  try {
+    const title = el("bannerTitleInput").value;
+    const info = readNdsBannerInfo(sourceRom);
+    if (!info.available) throw new Error(info.reason);
+    patchedRom = patchNdsBannerTitle(patchedRom || sourceRom, title);
+    const patch = createIpsDiff(sourceRom, patchedRom);
+    el("exportBannerIpsBtn").disabled = false;
+    el("bannerTitleInfo").textContent = "Banner v" + info.version + " bei 0x" + info.offset.toString(16) +
+      " geändert. Alle 6 Sprachfelder und beide Prüfsummen wurden aktualisiert. IPS-Größe: " + formatBytes(patch.length) + ".";
+    el("bannerTitleInfo").classList.remove("error-text");
+    el("exportRomBtn").disabled = false;
+    el("exportBannerIpsBtn").onclick = () => download(patch, "POKEMON-DARK-banner-title.ips");
+    showStatus("patchStatus", "Titel geändert. Starte die gepatchte ROM im MelonDS-Player zum Testen oder exportiere ROM/IPS.");
+    updatePatcherButtons();
+  } catch (error) {
+    el("bannerTitleInfo").textContent = "Titel konnte nicht geändert werden: " + error.message;
+    el("bannerTitleInfo").classList.add("error-text");
+  }
+});
+
 el("patchFile").addEventListener("change", async (event) => {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -183,6 +207,8 @@ el("applyBtn").addEventListener("click", () => {
     showStatus("patchStatus", "Patch fehlgeschlagen: " + error.message, true);
   }
 });
+
+el("exportBannerIpsBtn").disabled = true;
 
 el("exportRomBtn").addEventListener("click", () => {
   if (patchedRom) download(patchedRom, romFileName.replace(/\.(nds|srl)$/i, "") + "_patched.nds");

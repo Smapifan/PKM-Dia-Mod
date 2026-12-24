@@ -118,3 +118,31 @@ test("NDS file replacement updates the FAT when a file grows", () => {
   assert.deepEqual([...replaced.subarray(nextEntry.start, nextEntry.end)], [9, 8, 7, 6, 5]);
   assert.equal(new DataView(replaced.buffer).getUint32(0x80, true), replaced.length);
 });
+import { readNdsBannerInfo, patchNdsBannerTitle, createIpsDiff } from "../src/nds-banner.js";
+
+function makeBannerRom() {
+  const rom = new Uint8Array(0x2000);
+  const view = new DataView(rom.buffer);
+  view.setUint32(0x68, 0x400, true);
+  view.setUint16(0x400, 1, true);
+  return rom;
+}
+
+test("NDS banner title patch updates header, all languages and CRC fields", () => {
+  const source = makeBannerRom();
+  const patched = patchNdsBannerTitle(source, "POKEMON DARK");
+  const info = readNdsBannerInfo(patched);
+  assert.equal(info.titles.length, 6);
+  assert.ok(info.titles.every((entry) => entry.title === "POKEMON DARK"));
+  assert.equal(new TextDecoder().decode(patched.subarray(0, 12)).replace(/\0+$/, ""), "POKEMON DARK");
+  assert.notDeepEqual([...patched.subarray(0x402, 0x404)], [...source.subarray(0x402, 0x404)]);
+  assert.deepEqual([...source.subarray(0, 12)], Array(12).fill(0));
+});
+
+test("IPS diff reproduces the title-patched ROM", async () => {
+  const source = makeBannerRom();
+  const patched = patchNdsBannerTitle(source, "DARK VERSION");
+  const patch = createIpsDiff(source, patched);
+  const { applyIps } = await import("../src/ips.js");
+  assert.deepEqual(applyIps(source, patch), patched);
+});
