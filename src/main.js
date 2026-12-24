@@ -82,6 +82,7 @@ function updatePatcherButtons() {
   el("applyModAssetsBtn").disabled = !modProject || !sourceRom || !modProject.assets.length;
   el("exportModBtn").disabled = !modProject;
   el("saveStructuredDataBtn").disabled = !modProject;
+  el("exportModIpsBtn").disabled = !sourceRom || !patchedRom;
 }
 
 function updateSaveInfo(message = null) {
@@ -428,6 +429,7 @@ function selectAsset(entry) {
   el("archiveInfo").textContent = "Wähle ein Mitglied aus dem Archiv.";
   el("exportAssetBtn").disabled = false;
   el("replaceAssetBtn").disabled = false;
+  updatePatcherButtons();
 
   const format = detectAssetFormat(selectedAssetBytes);
   el("assetInfo").textContent = entry.path + " · " + format + " · " +
