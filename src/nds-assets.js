@@ -168,3 +168,163 @@ export function parseNarcArchive(input) {
     };
   });
 }
+
+
+function align(value, boundary) {
+  return Math.ceil(value / boundary) * boundary;
+}
+
+/**
+ * Rebuild a standard three-block NARC after replacing one member.
+ * Unknown/extended layouts are rejected rather than silently dropping metadata.
+ */
+export function replaceNarcMember(input, memberId, replacementInput) {
+  const bytes = asBytes(input);
+  const replacement = asBytes(replacementInput);
+  if (ascii(bytes, 0, 4) !== "NARC") throw new Error("Datei ist kein NARC-Archiv.");
+
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const declaredSize = view.getUint32(8, true);
+  const headerSize = view.getUint16(0x0c, true) || 0x10;
+  const blockCount = view.getUint16(0x0e, true);
+  if (headerSize !== 0x10 || declaredSize > bytes.length || blockCount !== 3) {
+    throw new Error("Dieses NARC-Layout wird noch nicht sicher neu aufgebaut.");
+  }
+
+  const blocks = [];
+  let cursor = headerSize;
+  for (let index = 0; index < blockCount; index++) {
+    checkedRange(cursor, 8, declaredSize, "NARC-Block");
+    const magic = ascii(bytes, cursor, 4);
+    const size = view.getUint32(cursor + 4, true);
+    checkedRange(cursor, size, declaredSize, "NARC-Block");
+    if (size < 8) throw new Error("NARC-Blockgröße ist ungültig.");
+    blocks.push({ magic, start: cursor, end: cursor + size });
+    cursor += size;
+  }
+
+  const fat = blocks.find((block) => block.magic === "BTAF" || block.magic === "FATB");
+  const names = blocks.find((block) => block.magic === "BTNF" || block.magic === "FNTB");
+  const data = blocks.find((block) => block.magic === "GMIF" || block.magic === "FIMG");
+  if (!fat || !names || !data || blocks.length !== 3) {
+    throw new Error("NARC benötigt genau einen FATB, FNTB und FIMG-Block.");
+  }
+
+  const originalMembers = parseNarcArchive(bytes);
+  if (!Number.isInteger(memberId) || memberId < 0 || memberId >= originalMembers.length) {
+    throw new Error("Ungültige NARC-Mitgliedsnummer.");
+  }
+
+  const memberBytes = originalMembers.map((member, index) =>
+    index === memberId ? replacement : bytes.subarray(member.start, member.end)
+  );
+  const fatBlock = new Uint8Array(12 + memberBytes.length * 8);
+  fatBlock.set(bytes.subarray(fat.start, fat.start + 4), 0);
+  const fatView = new DataView(fatBlock.buffer);
+  fatView.setUint32(4, fatBlock.length, true);
+  fatView.setUint16(8, memberBytes.length, true);
+  fatView.setUint16(10, 0, true);
+
+  let dataLength = 0;
+  const offsets = [];
+  for (const member of memberBytes) {
+    const start = dataLength;
+    const end = start + member.length;
+    offsets.push({ start, end });
+    dataLength = align(end, 4);
+  }
+
+  for (let index = 0; index < offsets.length; index++) {
+    fatView.setUint32(12 + index * 8, offsets[index].start, true);
+    fatView.setUint32(16 + index * 8, offsets[index].end, true);
+  }
+
+  const dataBlock = new Uint8Array(8 + dataLength);
+  dataBlock.set(bytes.subarray(data.start, data.start + 4), 0);
+  const dataView = new DataView(dataBlock.buffer);
+  dataView.setUint32(4, dataBlock.length, true);
+  for (let index = 0; index < memberBytes.length; index++) {
+    dataBlock.set(memberBytes[index], 8 + offsets[index].start);
+  }
+
+  const nameBlock = bytes.slice(names.start, names.end);
+  const rebuiltBlocks = blocks.map((block) => {
+    if (block === fat) return fatBlock;
+    if (block === names) return nameBlock;
+    if (block === data) return dataBlock;
+    throw new Error("Unbekannter NARC-Block; Abbruch ohne Änderungen.");
+  });
+
+  const outputLength = headerSize + rebuiltBlocks.reduce((sum, block) => sum + block.length, 0);
+  const output = new Uint8Array(outputLength);
+  output.set(bytes.subarray(0, headerSize), 0);
+  let outputCursor = headerSize;
+  for (const block of rebuiltBlocks) {
+    output.set(block, outputCursor);
+    outputCursor += block.length;
+  }
+  const outputView = new DataView(output.buffer);
+  outputView.setUint32(8, output.length, true);
+  outputView.setUint16(0x0e, rebuiltBlocks.length, true);
+  return output;
+}
+
+function ndsHeaderCrc16(bytes) {
+  let crc = 0xffff;
+  for (let index = 0; index < 0x15e; index++) {
+    crc ^= bytes[index] << 8;
+    for (let bit = 0; bit < 8; bit++) {
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+      crc &= 0xffff;
+    }
+  }
+  return crc;
+}
+
+/**
+ * Replace a ROM FAT entry. Same-sized replacements overwrite a copied range;
+ * resized files are appended on a 0x200-byte boundary and the FAT/header are updated.
+ */
+export function replaceNdsFile(input, fileEntry, replacementInput) {
+  const rom = asBytes(input);
+  const replacement = asBytes(replacementInput);
+  if (rom.length < 0x160) throw new Error("ROM-Header ist unvollständig.");
+  const sourceView = new DataView(rom.buffer, rom.byteOffset, rom.byteLength);
+  const fatOffset = sourceView.getUint32(0x48, true);
+  const fatSize = sourceView.getUint32(0x4c, true);
+  if (fatSize % 8 !== 0 || fatSize < 8) throw new Error("ROM-FAT-Tabelle ist ungültig.");
+  checkedRange(fatOffset, fatSize, rom.length, "FAT");
+  if (!fileEntry || !Number.isInteger(fileEntry.id) || fileEntry.id < 0 || fileEntry.id >= fatSize / 8) {
+    throw new Error("Ungültige ROM-Datei-ID.");
+  }
+  checkedRange(fileEntry.start, fileEntry.end - fileEntry.start, rom.length, "ROM-Datei");
+  if (fileEntry.end < fileEntry.start) throw new Error("ROM-Dateibereich ist ungültig.");
+
+  let output;
+  let newStart = fileEntry.start;
+  let newEnd = newStart + replacement.length;
+  if (replacement.length === fileEntry.end - fileEntry.start) {
+    output = rom.slice();
+    output.set(replacement, newStart);
+  } else {
+    newStart = align(rom.length, 0x200);
+    newEnd = newStart + replacement.length;
+    const outputLength = align(newEnd, 0x200);
+    if (!Number.isSafeInteger(outputLength) || outputLength > 0xffffffff) {
+      throw new Error("Die neue ROM-Größe überschreitet das NDS-Dateiformat.");
+    }
+    output = new Uint8Array(outputLength);
+    output.fill(0xff);
+    output.set(rom, 0);
+    output.set(replacement, newStart);
+    const view = new DataView(output.buffer);
+    const fatEntryOffset = fatOffset + fileEntry.id * 8;
+    view.setUint32(fatEntryOffset, newStart, true);
+    view.setUint32(fatEntryOffset + 4, newEnd, true);
+    view.setUint32(0x80, outputLength, true);
+  }
+
+  const resultView = new DataView(output.buffer);
+  resultView.setUint16(0x15e, ndsHeaderCrc16(output), true);
+  return output;
+}
