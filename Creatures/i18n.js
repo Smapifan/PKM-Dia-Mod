@@ -75,3 +75,41 @@ lockedBeacon:"灯台はまだ封印されている。先に3種類の生き物�
 species:{cinderkit:["ほのおギツネ","ほのお","ほのおウェーブ"],mossling:["こけもり","くさ","つるパンチ"],bubblit:["しずくん","みず","あわストリーム"],voltkit:["ぴかりん","でんき","スパークボルト"],pebblit:["こいしガニ","じめん","ストーンスピン"],duskowl:["よるフクロウ","よる","かげのまい"]}
 }
 };
+
+/* Additional complete locales: Portuguese, Korean and Simplified Chinese. */
+window.CREATURES_I18N.pt = {
+...window.CREATURES_I18N.en,
+offline:"● PRONTO OFFLINE",save:"Salvar",reset:"Novo jogo",introEyebrow:"Uma pequena aventura começa",titleTop:"A natureza",titleBottom:"está chamando.",introText:"Explore o Vale do Bosque Sussurrante, conheça criaturas incomuns e forme uma equipe para chegar ao antigo farol. Cada criatura tem suas próprias forças. Esta aventura é sua.",chooseStarter:"Escolha seu primeiro companheiro",
+starterFireName:"Raposa Ígnea",starterFireType:"Fogo",starterFireDesc:"Corajosa, veloz e cheia de calor.",starterLeafName:"Musguinho",starterLeafType:"Folha",starterLeafDesc:"Calmo, resistente e esperto.",starterWaterName:"Bolhito",starterWaterType:"Água",starterWaterDesc:"Curioso, brincalhão e inteligente.",
+begin:"Começar aventura →",autoSave:"Salvamento automático no navegador",valley:"Vale do Bosque Sussurrante",clearing:"A Primeira Clareira",chapter:"Capítulo 01",moveKeys:"Mover: WASD / Setas",mapHint:"Atravesse a grama alta para encontrar criaturas selvagens. O farol dourado espera no leste.",
+quest:"Sua missão",party:"Sua equipe",bag:"Mochila",supplies:"Suprimentos",bondBalls:"Orbes de vínculo",starShards:"Fragmentos estelares",journal:"Diário de viagem",newestFirst:"Mais recentes primeiro",
+encounter:"Um encontro!",attack:"Atacar",attackHint:"Ataque",talent:"Talento",talentHint:"Golpe forte · 1 energia",guard:"⬡ Defender",guardHint:"Receba menos dano",bond:"◈ Orbe de vínculo",switch:"⇄ Trocar companheiro",switchHint:"Escolha outro membro da equipe",battlePrompt:"O que seu companheiro deve fazer?",
+chapterComplete:"Capítulo concluído",lightAwakes:"A luz despertou!",endingText:"O farol responde aos laços que você criou. O vale é apenas o começo — novas regiões aguardam para serem exploradas.",continue:"Continuar explorando",back:"Voltar ao mapa",
+wildAppears:"Um {name} selvagem apareceu!",attackResult:"{name} causa {damage} de dano!",skillResult:"{name} usa {skill}: {damage} de dano!",guardResult:"{name} assume uma posição defensiva.",enemyAttack:"{name} ataca e causa {damage} de dano.",bondFail:"O vínculo ainda não é forte o bastante. {name} resistiu!",bondSuccess:"{name} entrou para sua equipe!",foundSpecies:"Nova espécie descoberta: {name}!",duplicateSpecies:"Você encontrou um fragmento estelar.",battleWon:"{name} recuou. {ally} recebeu {xp} EXP.",levelUp:"{name} alcançou o nível {level}!",teamRecover:"Sua equipe recuou e se recuperou.",noSwitch:"Nenhum outro companheiro está pronto.",
+lockedBeacon:"O farol ainda está selado. Encontre primeiro 3 espécies diferentes.",readyBeacon:"O farol despertou!",objectiveNeed:"Encontre mais {count} espécies e siga para o farol a leste.",objectiveReady:"3 espécies descobertas! Vá até o farol dourado a leste.",moveBlocked:"O caminho está bloqueado.",waterBlocked:"A água é profunda demais.",saveOk:"Jogo salvo.",saveFailed:"Este navegador não permite salvar.",noSave:"Comece uma aventura primeiro.",resetConfirm:"Começar uma nova aventura? Seu salvamento atual será substituído.",energyEmpty:"Sem energia",ballsLeft:"{count} restantes",
+species:{cinderkit:["Raposa Ígnea","Fogo","Onda de Brasa"],mossling:["Musguinho","Folha","Soco de Cipó"],bubblit:["Bolhito","Água","Corrente de Bolhas"],voltkit:["Faísca","Raio","Raio Crepitante"],pebblit:["Caranguejo-Pedra","Terra","Giro de Pedra"],duskowl:["Coruja Crepuscular","Noite","Dança Sombria"]}
+};
+window.CREATURES_I18N.ko = {
+...window.CREATURES_I18N.en,
+offline:"● 오프라인 준비 완료",save:"저장",reset:"새 게임",introEyebrow:"작은 모험이 시작됩니다",titleTop:"야생의 세계가",titleBottom:"당신을 부릅니다.",introText:"속삭임숲 계곡을 탐험하고 특별한 생명체를 만나 오래된 등대까지 함께할 팀을 만드세요. 모든 생명체는 저마다의 강점을 지니고 있습니다. 이 모험은 당신의 것입니다.",chooseStarter:"첫 번째 동료를 선택하세요",
+starterFireName:"불꽃여우",starterFireType:"불꽃",starterFireDesc:"용감하고 빠르며 따뜻한 마음을 가졌어요.",starterLeafName:"이끼링",starterLeafType:"잎",starterLeafDesc:"차분하고 튼튼하며 영리해요.",starterWaterName:"물방울이",starterWaterType:"물",starterWaterDesc:"호기심 많고 장난기 넘치며 똑똑해요.",
+begin:"모험 시작 →",autoSave:"브라우저에 자동 저장됩니다",valley:"속삭임숲 계곡",clearing:"첫 번째 공터",chapter:"챕터 01",moveKeys:"이동: WASD / 방향키",mapHint:"키 큰 풀숲을 지나 야생 생명체를 만나세요. 황금 등대는 동쪽에 있습니다.",
+quest:"임무",party:"동료 팀",bag:"가방",supplies:"보유 물품",bondBalls:"유대 구슬",starShards:"별 조각",journal:"여행 일지",newestFirst:"최신순",
+encounter:"야생 생명체 등장!",attack:"공격",attackHint:"공격하기",talent:"기술",talentHint:"강력한 기술 · 에너지 1",guard:"⬡ 방어",guardHint:"받는 피해 감소",bond:"◈ 유대 구슬",switch:"⇄ 동료 교체",switchHint:"다른 팀원을 선택하세요",battlePrompt:"동료에게 무엇을 시킬까요?",
+chapterComplete:"챕터 완료",lightAwakes:"빛이 깨어났습니다!",endingText:"등대가 당신이 맺은 유대에 응답합니다. 계곡은 시작일 뿐입니다. 탐험을 기다리는 새로운 지역이 있습니다.",continue:"계속 탐험하기",back:"지도 돌아가기",
+wildAppears:"야생의 {name} 등장!",attackResult:"{name}에게 {damage} 피해!",skillResult:"{name}의 {skill}! {damage} 피해!",guardResult:"{name}이(가) 방어 자세를 취했습니다.",enemyAttack:"{name}의 공격! {damage} 피해!",bondFail:"아직 유대가 충분하지 않습니다. {name}이(가) 저항합니다!",bondSuccess:"{name}이(가) 팀에 합류했습니다!",foundSpecies:"새로운 종 발견: {name}!",duplicateSpecies:"별 조각을 발견했습니다.",battleWon:"{name}이(가) 물러났습니다. {ally} 경험치 {xp} 획득.",levelUp:"{name} 레벨 {level} 달성!",teamRecover:"팀이 물러나 회복했습니다.",noSwitch:"교체할 수 있는 동료가 없습니다.",
+lockedBeacon:"등대가 아직 봉인되어 있습니다. 먼저 서로 다른 생명체 3종을 찾으세요.",readyBeacon:"등대의 빛이 깨어났습니다!",objectiveNeed:"서로 다른 생명체 {count}종을 더 찾고 동쪽 등대로 가세요.",objectiveReady:"3종 발견 완료! 동쪽의 황금 등대로 향하세요.",moveBlocked:"길이 막혀 있습니다.",waterBlocked:"물이 너무 깊습니다.",saveOk:"저장했습니다.",saveFailed:"이 브라우저에서는 저장할 수 없습니다.",noSave:"먼저 모험을 시작하세요.",resetConfirm:"새 모험을 시작할까요? 현재 저장 데이터가 교체됩니다.",energyEmpty:"에너지 부족",ballsLeft:"{count}개 남음",
+species:{cinderkit:["불꽃여우","불꽃","불꽃 파도"],mossling:["이끼링","잎","덩굴 강타"],bubblit:["물방울이","물","거품 물결"],voltkit:["반짝이","번개","찌릿 번개"],pebblit:["돌게","대지","돌 회오리"],duskowl:["황혼부엉이","밤","그림자 춤"]}
+};
+window.CREATURES_I18N.zh = {
+...window.CREATURES_I18N.en,
+offline:"● 离线就绪",save:"保存",reset:"新游戏",introEyebrow:"一场小小的冒险即将开始",titleTop:"旷野",titleBottom:"正在呼唤你。",introText:"探索低语林谷，结识奇妙的生物，组建队伍，一起前往古老的灯塔。每种生物都有自己的长处。这场冒险由你书写。",chooseStarter:"选择你的第一位伙伴",
+starterFireName:"焰狐",starterFireType:"火焰",starterFireDesc:"勇敢敏捷，心中充满温暖。",starterLeafName:"苔灵",starterLeafType:"叶木",starterLeafDesc:"沉稳坚韧，聪明又机敏。",starterWaterName:"泡泡灵",starterWaterType:"水",starterWaterDesc:"好奇活泼，充满灵气。",
+begin:"开始冒险 →",autoSave:"游戏进度自动保存在浏览器中",valley:"低语林谷",clearing:"第一片林间空地",chapter:"第 01 章",moveKeys:"移动：WASD / 方向键",mapHint:"穿过高草丛，寻找野生生物。金色灯塔就在东方。",
+quest:"当前任务",party:"你的队伍",bag:"背包",supplies:"物资",bondBalls:"羁绊球",starShards:"星之碎片",journal:"旅行日志",newestFirst:"最新记录优先",
+encounter:"遭遇战！",attack:"攻击",attackHint:"发动攻击",talent:"技能",talentHint:"强力招式 · 消耗 1 点能量",guard:"⬡ 防御",guardHint:"减少受到的伤害",bond:"◈ 羁绊球",switch:"⇄ 更换伙伴",switchHint:"选择另一位队伍成员",battlePrompt:"让伙伴采取什么行动？",
+chapterComplete:"章节完成",lightAwakes:"光芒苏醒了！",endingText:"灯塔回应了你建立的羁绊。山谷只是旅程的起点，还有更多区域等待探索。",continue:"继续探索",back:"返回地图",
+wildAppears:"野生的{name}出现了！",attackResult:"{name}造成了{damage}点伤害！",skillResult:"{name}使用了{skill}，造成{damage}点伤害！",guardResult:"{name}摆出了防御姿态。",enemyAttack:"{name}发动攻击，造成{damage}点伤害。",bondFail:"羁绊还不够深。{name}挣脱了！",bondSuccess:"{name}加入了你的队伍！",foundSpecies:"发现了新的种类：{name}！",duplicateSpecies:"你发现了一块星之碎片。",battleWon:"{name}退开了。{ally}获得了{xp}点经验。",levelUp:"{name}升到了{level}级！",teamRecover:"队伍撤退并恢复了体力。",noSwitch:"没有其他可以出战的伙伴。",
+lockedBeacon:"灯塔仍被封印。请先结识三种不同的生物。",readyBeacon:"灯塔苏醒了！",objectiveNeed:"再结识{count}种不同的生物，然后前往东方的灯塔。",objectiveReady:"已结识三种生物！前往东方的金色灯塔吧。",moveBlocked:"前方道路被挡住了。",waterBlocked:"水太深，无法通过。",saveOk:"游戏已保存。",saveFailed:"此浏览器无法保存游戏。",noSave:"请先开始一场冒险。",resetConfirm:"要开始新冒险吗？当前存档将被覆盖。",energyEmpty:"能量不足",ballsLeft:"剩余{count}个",
+species:{cinderkit:["焰狐","火焰","烈焰波"],mossling:["苔灵","叶木","藤蔓重击"],bubblit:["泡泡灵","水","泡泡洪流"],voltkit:["闪电崽","雷电","霹雳闪光"],pebblit:["石甲蟹","大地","岩石旋风"],duskowl:["暮影鸮","夜","暗影之舞"]}
+};
