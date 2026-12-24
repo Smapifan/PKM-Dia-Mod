@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "engine": "original",
+  "editor": "web",
+  "name": "Crimson Meadow",
+  "id": "com.smapifan.crimsonmeadow",
+  "version": "0.1.0",
+  "description": "A small original creature adventure.",
+  "targets": ["gba", "nds", "android", "desktop"],
+  "creatures": [
+    {
+      "name": "Emberfox",
+      "type": "Fire",
+      "type2": "",
+      "hp": 42,
+      "attack": 58,
+      "defense": 39,
+      "description": "A curious fox creature that stores warmth in its tail."
+    }
+  ],
+  "maps": [
+    { "name": "Starter Town", "width": 16, "height": 10, "tiles": [] }
+  ],
+  "assets": []
+}
