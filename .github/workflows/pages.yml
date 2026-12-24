@@ -54,7 +54,15 @@ jobs:
             -v "$GITHUB_WORKSPACE/.build/melonds-wasm:/src" \
             -w /src \
             emscripten/emsdk:6.0.13 \
-            bash -lc "bash scripts/build-core.sh && bash scripts/build-host.sh"
+            bash -lc '
+              set -euo pipefail
+              git config --global --add safe.directory /src
+              git config --global --add safe.directory /src/third_party/melonds-ds
+              git -C /src rev-parse --short HEAD
+              git -C /src/third_party/melonds-ds rev-parse --short HEAD
+              bash scripts/build-core.sh
+              bash scripts/build-host.sh
+            '
 
       - name: Package browser emulator
         run: |
