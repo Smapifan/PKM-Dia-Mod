@@ -13,7 +13,7 @@ OUT = ROOT / "examples"
 OUT.mkdir(parents=True, exist_ok=True)
 
 rom = bytearray(0x200)
-rom[0:12] = b"PKM TEST ONLY"
+rom[0:12] = b"PKM TEST ROM"
 rom[0x0C:0x10] = b"TEST"
 rom[0x20:0x24] = b"TEST"
 rom[0x180:0x184] = b"BASE"
