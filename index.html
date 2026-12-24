@@ -118,7 +118,7 @@
   <section id="assets" class="panel">
     <div class="panel-head"><span>03 / ASSET LAB</span><span class="pill">NDS · NARC</span></div>
     <h2>ROM-Dateien und Assets extrahieren</h2>
-    <p class="small">Lies das Dateisystem deiner geladenen ROM aus, durchsuche Ordner, öffne NARC-Archive und exportiere einzelne Dateien. Das bleibt lokal.</p>
+    <p class="small">Lies das Dateisystem deiner geladenen ROM aus, durchsuche Ordner, öffne NARC-Archive und exportiere Dateien. Du kannst bearbeitete Rohdateien oder NARC-Mitglieder auch wieder in eine neue ROM-Version einsetzen.</p>
     <div class="button-row">
       <button id="indexAssetsBtn" class="primary" disabled>ROM-Dateisystem einlesen</button>
       <button id="exportAssetBtn" class="quiet" disabled>Ausgewählte Datei exportieren</button>
@@ -135,7 +135,7 @@
     <div class="divider"></div>
     <h3>Spieler-Sprites in Pokémon Diamant / Perl</h3>
     <p class="small">Ein guter Startpunkt für Overworld-Sprites ist <code>mmodel/mmodel.narc</code>. Der dokumentierte Index für die Lauf-/Geh-Animation ist Lucas: 90, Dawn: 91. Für das Ersetzen von Grafiken kannst du NitroViewer verwenden; öffne dort dieselbe ROM erneut. <a href="https://ds-pokemon-hacking.github.io/docs/generation-iv/guides/overworld_sprites/" target="_blank" rel="noopener">Sprite-Anleitung ↗</a></p>
-    <p class="hint">Der integrierte Explorer exportiert aktuell Rohdateien und NARC-Mitglieder. PNG-Vorschau, Palettenbearbeitung und das direkte Zurückschreiben ins ROM folgen als eigener Editor-Schritt; NitroViewer kann diese Grafikbearbeitung bereits übernehmen.</p>
+    <p class="hint">Der Explorer kann ausgewählte ROM-Dateien und einzelne NARC-Mitglieder durch lokale Ersatzdateien austauschen und aktualisiert dabei die NARC-/FAT-Einträge. Ein visueller PNG-/Paletteneditor ist noch nicht integriert; für das Bearbeiten von Sprite-Grafiken nutze NitroViewer und importiere anschließend die bearbeitete Datei bzw. ROM.</p>
   </section>
 
   <section id="saves" class="panel">
