@@ -1,58 +1,15 @@
 <!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090711">
-  <meta name="description" content="DUSKBOUND — ein düsteres Shaymin-Fan-Spiel im Browser.">
-  <title>DUSKBOUND — Shaymin's Last Spring</title>
-  <link rel="stylesheet" href="./style.css">
-</head>
-<body>
-  <main class="shell">
-    <header class="topbar">
-      <a class="brand" href="./">DUSKBOUND<span> / SHAYMIN'S LAST SPRING</span></a>
-      <div class="top-actions">
-        <label class="sr-only" for="language">Language</label>
-        <select id="language" aria-label="Language">
-          <option value="de">Deutsch</option><option value="en">English</option>
-          <option value="fr">Français</option><option value="es">Español</option>
-          <option value="it">Italiano</option><option value="ja">日本語</option>
-        </select>
-        <button id="saveBtn" class="quiet">Speichern</button>
-      </div>
-    </header>
-    <section class="intro">
-      <p class="eyebrow" data-i18n="eyebrow">EIN FAN-MADE BROWSER-HORRORSPIEL</p>
-      <h1 data-i18n="title">Der Wald hat<br><em>deinen Namen</em> vergessen.</h1>
-      <p data-i18n="intro">Spiele als Shaymin. Folge den verblassenden Lichtern und finde heraus, warum die Pokémon den Wald verlassen.</p>
-    </section>
-    <section class="game-layout">
-      <div class="screen-wrap">
-        <canvas id="game" width="640" height="400" aria-label="Spielwelt"></canvas>
-        <div class="screen-bottom"><span id="areaName">VERGESSENER HAIN</span><span id="status">● ONLINE / LOCAL</span></div>
-      </div>
-      <aside class="panel">
-        <div class="panel-head"><span data-i18n="chapter">KAPITEL 01</span><span class="live-dot"></span></div>
-        <h2 id="questTitle">Die drei Lichtsplitter</h2>
-        <p id="questText">Finde die drei Lichtsplitter im Hain. Etwas beobachtet dich zwischen den Bäumen.</p>
-        <div class="progress"><div id="progressBar"></div></div>
-        <p class="small" id="progressText">0 / 3 Lichtsplitter</p>
-        <div class="divider"></div>
-        <h3 data-i18n="controls">STEUERUNG</h3>
-        <p class="small" data-i18n="controlsText">WASD / Pfeiltasten: bewegen<br>Leertaste: interagieren</p>
-        <div class="divider"></div>
-        <h3 data-i18n="encounters">BEGEGNUNGEN</h3>
-        <div id="encounterLog" class="log" aria-live="polite">Der Wald ist ungewöhnlich still.</div>
-        <div class="button-row"><button id="interactBtn" class="primary" data-i18n="interact">Interagieren</button><button id="restartBtn" class="quiet" data-i18n="restart">Neustart</button></div>
-      </aside>
-    </section>
-    <section class="bottom-grid">
-      <article class="panel"><h3 data-i18n="story">DAS FLÜSTERN</h3><p id="storyText" class="small">Ein Rascheln. Dann Stille. Shaymin spürt, dass etwas den natürlichen Kreislauf des Waldes stört.</p></article>
-      <article class="panel"><h3 data-i18n="romTitle">OPTIONAL: DIAMANT-ROM</h3><p class="small" data-i18n="romText">Lade deine eigene ROM lokal, um den IPS-Patch-Workflow zu testen. Die Datei wird nicht hochgeladen. Ein passender, echter Patch muss separat erstellt werden.</p><label class="file-label"><span data-i18n="chooseRom">ROM auswählen</span><input id="romFile" type="file" accept=".nds,application/octet-stream"></label><p id="romStatus" class="small muted">Keine ROM geladen.</p><label class="file-label secondary"><span data-i18n="chooseIps">IPS-Patch auswählen</span><input id="ipsFile" type="file" accept=".ips"></label><p id="patchStatus" class="small muted">Kein IPS-Patch geladen.</p></article>
-    </section>
-    <footer>Fan project · Not affiliated with Nintendo or The Pokémon Company · No ROM or extracted game assets included.</footer>
-  </main>
-  <script type="module" src="./src/main.js"></script>
-</body>
-</html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090711"><title>PKM-Dia-Mod — ROM Patcher</title><link rel="stylesheet" href="./style.css"></head>
+<body><main class="shell">
+<header class="topbar"><a class="brand" href="./">PKM-DIA-MOD <span>/ ROM PATCHER</span></a><span class="local-tag">● LOCAL ONLY</span></header>
+<section class="intro"><p class="eyebrow">PATCH · BACKUP · SAVE MANAGEMENT</p><h1>Deine ROM.<br><em>Deine Änderungen.</em></h1><p>Ein browserbasierter Patcher für deine eigene Pokémon-Diamant-ROM. ROM, Patch und Spielstände bleiben auf deinem Gerät.</p></section>
+<section class="workspace">
+<article class="panel"><div class="panel-head"><span>01 / ROM PATCHER</span><span class="pill">HAUPTFUNKTION</span></div><h2>Basis-ROM auswählen</h2><p class="small">Wähle deine eigene Nintendo-DS-ROM. Sie wird nur lokal im Browser verarbeitet und nicht hochgeladen.</p>
+<label class="file-drop"><strong>ROM-Datei öffnen</strong><span>NDS · Nintendo DS ROM</span><input id="romFile" type="file" accept=".nds,.srl,application/octet-stream"></label><div id="romInfo" class="info muted">Keine ROM ausgewählt.</div><div class="divider"></div>
+<h2>Patch anwenden</h2><p class="small">Aktuell wird IPS unterstützt. Wähle eine passende IPS-Datei für genau deine ROM-Version.</p><label class="file-drop secondary"><strong>IPS-Patch auswählen</strong><span>IPS · Patch-Datei</span><input id="patchFile" type="file" accept=".ips,application/octet-stream"></label><div id="patchInfo" class="info muted">Kein Patch ausgewählt.</div>
+<div class="button-row"><button id="applyBtn" class="primary" disabled>Patch anwenden</button><button id="exportRomBtn" class="quiet" disabled>Gepatchte ROM exportieren</button></div><p id="patchStatus" class="status" aria-live="polite">Wähle zuerst eine ROM und einen Patch.</p></article>
+<article class="panel"><div class="panel-head"><span>02 / SAVE MANAGER</span><span class="pill">BACKUP</span></div><h2>Spielstand verwalten</h2><p class="small">Importiere oder exportiere den separaten Spielstand deiner verwendeten ROM bzw. deines Emulators. Üblicherweise sind das Dateien mit der Endung .sav.</p>
+<label class="file-drop"><strong>Spielstand importieren</strong><span>SAV · DAT · BIN</span><input id="saveFile" type="file" accept=".sav,.dat,.bin,application/octet-stream"></label><div id="saveInfo" class="info muted">Kein Spielstand geladen.</div>
+<div class="button-row"><button id="exportSaveBtn" class="primary" disabled>Spielstand exportieren</button><button id="clearSaveBtn" class="quiet" disabled>Entfernen</button></div><p id="saveStatus" class="status" aria-live="polite">Der Spielstand wird nicht automatisch verändert.</p><div class="divider"></div><h3>Wichtig</h3><p class="small muted">Ein Savegame ist nicht die ROM. Der Patcher kann eine Save-Datei sichern und wieder bereitstellen, aber ohne Emulator nicht selbst im Spiel öffnen oder aktualisieren.</p></article>
+<article class="panel optional"><div class="panel-head"><span>03 / OPTIONAL PLAYER</span><span class="pill subdued">OPTIONAL</span></div><h2>ROM abspielen</h2><p class="small">Der Patcher funktioniert unabhängig von einem Player. Ein Nintendo-DS-Emulator ist in dieser Version noch nicht eingebunden.</p><div class="player-placeholder"><span class="player-icon">▶</span><div><strong>Kein Player eingebunden</strong><small>Später kann hier ein separat lizenziertes Emulator-Modul aktiviert werden.</small></div></div></article>
+</section><footer>PKM-Dia-Mod · Fan tool · Keine ROMs, BIOS-Dateien oder Spieldaten enthalten. Nicht mit Nintendo oder The Pokémon Company verbunden.</footer></main><script type="module" src="./src/main.js"></script></body></html>
