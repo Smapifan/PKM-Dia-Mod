@@ -1,0 +1,23 @@
+name: PKM Game Studio validation
+on:
+  push:
+    paths:
+      - "studio/**"
+      - ".github/workflows/pkm-studio-validate.yml"
+  pull_request:
+    paths:
+      - "studio/**"
+      - ".github/workflows/pkm-studio-validate.yml"
+  workflow_dispatch:
+jobs:
+  validate-project:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate sample project and package
+        run: |
+          python studio/build.py studio/sample-project.json --target project --output /tmp/sample.pkmgame
+          python -c "import zipfile; z=zipfile.ZipFile('/tmp/sample.pkmgame'); assert 'project.json' in z.namelist(); print(z.namelist())"
